@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 
 
 @Service
@@ -72,6 +73,21 @@ public class LoanService {
         bookRepository.increaseAvailableCopies(loan.getBook().getId());
 
         return toResponse(loan);
+    }
+
+    @Transactional(readOnly = true)
+    public LoanResponse getById(Long id) {
+        Loan loan = loanRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("error.loan.notFound", id));
+        return toResponse(loan);
+    }
+
+    @Transactional(readOnly = true)
+    public List<LoanResponse> getAll() {
+        return loanRepository.findAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     private LoanResponse toResponse(Loan loan) {
